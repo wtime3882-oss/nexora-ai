@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora AI - Next Era of Intelligence</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0b0f19; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #131a2a; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: bold; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .plan-btn { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; cursor: pointer; border: none; }
+    .free-plan { background: #334155; color: #f1f5f9; }
+    .pro-plan { background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; }
+    .tc-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .tools-nav { display: flex; justify-content: center; gap: 8px; padding: 10px; background: #0f172a; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+    .tool-tab { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+    .tool-tab.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+    #chat-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; max-width: 850px; width: 100%; margin: 0 auto; }
+    .message { padding: 14px 18px; border-radius: 12px; max-width: 85%; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; }
+    .user-msg { background: #2563eb; align-self: flex-end; color: #fff; }
+    .ai-msg { background: #1e293b; align-self: flex-start; border: 1px solid #334155; color: #e2e8f0; }
+    .ai-msg img { max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid #475569; }
+    .footer-input { background: #131a2a; padding: 12px 15px; border-top: 1px solid #1e293b; }
+    .input-box { max-width: 850px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+    .upload-label { background: #1e293b; border: 1px solid #334155; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; }
+    #user-input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; outline: none; font-size: 0.95rem; }
+    .send-button { background: #38bdf8; color: #0f172a; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    #status-bar { max-width: 850px; margin: 5px auto 0; font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; z-index: 999; }
+    .modal-card { background: #1e293b; padding: 25px; border-radius: 12px; max-width: 580px; width: 100%; max-height: 85vh; overflow-y: auto; border: 1px solid #475569; }
+    .modal-card h2 { color: #38bdf8; margin-bottom: 12px; font-size: 1.3rem; }
+    .modal-card p { margin-bottom: 12px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+    .modal-card input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+    .btn-close { background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#1e293b"/>
+      <path d="M9 23V9L23 23V9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="8" r="2.5" fill="#818cf8"/>
+    </svg>
+    Nexora AI
+  </div>
+  <div class="header-actions">
+    <button id="plan-badge" class="plan-btn free-plan" onclick="toggleModal('pro-modal', true)">Free Mode (Upgrade 👑)</button>
+    <button class="tc-btn" onclick="toggleModal('tc-modal', true)">Terms & Conditions</button>
+  </div>
+</header>
+
+<div class="tools-nav">
+  <button class="tool-tab active" onclick="selectTool('chat', this)">💬 AI Chat (Google Search)</button>
+  <button class="tool-tab" onclick="selectTool('image', this)">🎨 Image Generator</button>
+  <button class="tool-tab" onclick="selectTool('video', this)">🎬 Video Generator</button>
+  <button class="tool-tab" onclick="selectTool('idea', this)">💡 Idea Giver</button>
+</div>
+
+<div id="chat-container">
+  <div class="message ai-msg">स्वागत है! मैं <b>Nexora AI</b> हूँ — Next Era of Intelligence.
+• मैं लाइव Google Search से जानकारी लेकर जवाब देता हूँ।
+• हम आपका कोई भी डेटा या चैट हिस्ट्री स्टोर नहीं करते हैं (Zero Storage)।
+• ऊपर से अपना पसंदीदा टूल चुनें और शुरुआत करें!</div>
+</div>
+
+<div class="footer-input">
+  <div class="input-box">
+    <label class="upload-label" title="इमेज शेयर करें">
+      📷 <input type="file" id="img-file" accept="image/*" style="display:none;" onchange="attachImage()">
+    </label>
+    <input type="text" id="user-input" placeholder="Nexora AI से कुछ भी पूछें..." onkeypress="if(event.key==='Enter') processRequest()">
+    <button class="send-button" onclick="processRequest()">भेजें</button>
+  </div>
+  <div id="status-bar">
+    <span id="img-status"></span>
+    <span>Nexora AI • Zero Storage Active</span>
+  </div>
+</div>
+
+<div id="pro-modal" class="modal-overlay">
+  <div class="modal-card">
+    <h2>👑 Nexora AI Premium अनलॉक करें</h2>
+    <p><strong>Free Plan:</strong> सामान्य चैट, स्टैंडर्ड इमेज, शॉर्ट आइडिया और 15-सेकंड वीडियो स्क्रिप्ट।</p>
+    <p><strong>Premium Plan:</strong> डीप वेब रिसर्च, HD अल्ट्रा इमेज, कंप्लीट वीडियो प्रोडक्शन स्क्रिप्ट और डिटेल्ड बिज़नेस ब्लूप्रिंट।</p>
+    <p style="color:#fbbf24;">अनलॉक करने के लिए एक्सेस कोड डालें (डेमो कोड: <b>PRO2026</b>):</p>
+    <input type="text" id="secret-code" placeholder="Access Code दर्ज करें...">
+    <button class="send-button" onclick="activatePro()">अनलॉक करें</button>
+    <button class="btn-close" onclick="toggleModal('pro-modal', false)">बंद करें</button>
+  </div>
+</div>
+
+<div id="tc-modal" class="modal-overlay">
+  <div class="modal-card">
+    <h2>📜 Nexora AI - Terms & Conditions</h2>
+    <p><strong>1. शून्य डेटा संग्रहण (Zero Data Storage):</strong> Nexora AI किसी भी यूज़र का नाम, ईमेल, चैट हिस्ट्री या अपलोड की गई इमेज को अपने किसी भी सर्वर या डेटाबेस में स्थायी रूप से स्टोर नहीं करती है। पेज रिफ्रेश करते ही सभी जानकारी स्वतः समाप्त हो जाती है।</p>
+    <p><strong>2. पब्लिक मीडिया और Google ज्ञान का उपयोग:</strong> हमारा AI किसी भी प्रश्न का उत्तर देने से पहले इंटरनेट और Google पर पहले से सार्वजनिक रूप से उपलब्ध मीडिया, समाचार और जानकारी का उपयोग करता है।</p>
+    <p><strong>3. AI को बेहतर बनाने के लिए इनपुट का उपयोग:</strong> इस वेबसाइट का उपयोग करके आप स्पष्ट रूप से सहमति देते हैं कि आपके द्वारा पूछे गए प्रश्न, टेक्स्ट प्रॉम्प्ट्स और शेयर की गई इमेज आदि का उपयोग हमारे AI सिस्टम की समझ, सटीकता और गुणवत्ता को बेहतर (Improve) बनाने के लिए प्रोसेस किया जा सकता है। कृपया कोई भी निजी पासवर्ड, बैंक विवरण या गोपनीय दस्तावेज़ साझा न करें।</p>
+    <p><strong>4. Free और Premium सेवाएं:</strong> वेबसाइट पर बुनियादी AI सेवाएं निःशुल्क उपलब्ध हैं, जबकि उन्नत (Advanced) फीचर्स प्रीमियम एक्सेस के अंतर्गत प्रदान किए जाते हैं।</p>
+    <p><strong>5. अस्वीकरण (Disclaimer):</strong> AI द्वारा उत्पन्न उत्तर और मीडिया इंटरनेट स्रोतों पर आधारित हैं; किसी भी महत्वपूर्ण निर्णय से पहले स्वतंत्र रूप से तथ्यों की पुष्टि अवश्य करें।</p>
+    <button class="btn-close" onclick="toggleModal('tc-modal', false)">मैं सहमत हूँ (Close)</button>
+  </div>
+</div>
+
+<script>
+  let activeTool = 'chat';
+  let activeMode = 'free';
+  let uploadedBase64 = "";
+  let uploadedMime = "";
+
+  function toggleModal(id, show) {
+    document.getElementById(id).style.display = show ? 'flex' : 'none';
+  }
+
+  function selectTool(tool, el) {
+    activeTool = tool;
+    document.querySelectorAll('.tool-tab').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    const hints = {
+      chat: "Google से कुछ भी पूछें (जैसे: आज की ताज़ा खबर क्या है?)...",
+      image: "कैसी इमेज बनानी है लिखें (जैसे: A futuristic city in India at night)...",
+      video: "किस विषय पर वीडियो स्क्रिप्ट और विजुअल चाहिए लिखें...",
+      idea: "किस चीज़ के लिए नए आइडिया चाहिए लिखें..."
+    };
+    document.getElementById('user-input').placeholder = hints[tool];
+  }
+
+  function activatePro() {
+    const code = document.getElementById('secret-code').value.trim();
+    if (code === 'PRO2026') {
+      activeMode = 'premium';
+      const badge = document.getElementById('plan-badge');
+      badge.innerText = 'Premium Mode 👑';
+      badge.className = 'plan-btn pro-plan';
+      toggleModal('pro-modal', false);
+      alert('बधाई हो! Nexora AI Premium सक्रिय हो गया है!');
+    } else {
+      alert('गलत कोड! कृपया सही कोड डालें।');
+    }
+  }
+
+  function attachImage() {
+    const file = document.getElementById('img-file').files[0];
+    if (!file) return;
+    uploadedMime = file.type;
+    document.getElementById('img-status').innerText = "📎 संलग्न इमेज: " + file.name;
+    const reader = new FileReader();
+    reader.onload = () => { uploadedBase64 = reader.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+  }
+
+  async function processRequest() {
+    const inputEl = document.getElementById('user-input');
+    const container = document.getElementById('chat-container');
+    const text = inputEl.value.trim();
+    if (!text && !uploadedBase64) return;
+
